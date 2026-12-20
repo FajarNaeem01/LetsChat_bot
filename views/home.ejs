@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f2e9">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/global.css">
+  <link rel="stylesheet" href="/markdown.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+  <title>Lavender — AI Study Buddy</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Lavender home">
+        <span class="brand-mark">✿</span><span>lavender<span class="brand-dot">.</span></span>
+      </a>
+      <div class="side-label">YOUR SPACE</div>
+      <a class="side-link active" href="/"><span>✧</span> New conversation</a>
+      <div class="side-note">
+        <div class="note-icon">☾</div>
+        <strong>A little help goes a long way.</strong>
+        <p>Your calm corner for questions, ideas, and learning.</p>
+      </div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Your study buddy is ready</div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div><div class="eyebrow">A CALMER WAY TO LEARN</div><h1>Your thoughts, <em>made clearer.</em></h1></div>
+        <div class="avatar">L</div>
+      </header>
+
+      <section class="conversation" id="conversation">
+        <% if (!chats.length) { %>
+          <div class="welcome">
+            <div class="welcome-flower">✿</div>
+            <p class="eyebrow">HELLO, THERE</p>
+            <h2>What shall we <em>learn</em> today?</h2>
+            <p class="welcome-copy">Ask a question, untangle a tricky topic, or explore a new idea. We'll take it one step at a time.</p>
+            <div class="suggestions">
+              <button type="button" class="suggestion" data-prompt="Explain a difficult topic in simple steps.">✧ Explain something simply</button>
+              <button type="button" class="suggestion" data-prompt="Help me make a study plan for this week.">▤ Make a study plan</button>
+              <button type="button" class="suggestion" data-prompt="Quiz me on a topic and explain my mistakes.">♡ Quiz me</button>
+            </div>
+          </div>
+        <% } else { %>
+          <% chats.forEach((c) => { %>
+            <article class="turn">
+              <div class="user-message"><span class="message-icon">You</span><p><%= c.user_prompt %></p></div>
+              <div class="assistant-message">
+                <span class="assistant-icon">✿</span>
+                <div class="ai markdown-body"><%= c.ai_response %></div>
+              </div>
+              <% if (c.model) { %><div class="model-caption">Answered with <%= c.model %></div><% } %>
+            </article>
+          <% }) %>
+        <% } %>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" action="/new" method="POST">
+          <label class="model-control" for="model">MODEL
+            <select name="model" id="model">
+              <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite</option>
+            </select>
+          </label>
+          <div class="input-row">
+            <input type="text" name="prompt" id="prompt" maxlength="4000" placeholder="Ask anything… no question is too small." autocomplete="off" required>
+            <button class="send-button" type="submit" aria-label="Send message">↑</button>
+          </div>
+          <div class="composer-hint"><span>✦</span> Lavender can make mistakes. Check important information.</div>
+        </form>
+      </footer>
+    </main>
+  </div>
+  <script>
+    document.querySelectorAll(".ai").forEach((el) => {
+      el.innerHTML = DOMPurify.sanitize(marked.parse(el.textContent));
+    });
+    document.querySelectorAll("[data-prompt]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = document.querySelector("#prompt");
+        input.value = button.dataset.prompt;
+        input.focus();
+      });
+    });
+    const conversation = document.querySelector("#conversation");
+    if (conversation.querySelector(".turn")) window.scrollTo(0, document.body.scrollHeight);
+  </script>
+</body>
+</html>
